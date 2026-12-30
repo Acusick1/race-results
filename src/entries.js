@@ -1,4 +1,6 @@
 const SEXES = ['F', 'M'];
+// Ages on race day are worked out from year-month-day, as in the entries file.
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Catch entry mistakes before they turn into wrong results. */
 export function checkEntries(runners) {
@@ -13,7 +15,7 @@ export function checkEntries(runners) {
 
     if (!runner.name) problems.push(`bib ${runner.bib}: no name`);
     if (!SEXES.includes(runner.sex)) problems.push(`${who}: sex must be F or M`);
-    if (Number.isNaN(Date.parse(runner.dob))) problems.push(`${who}: bad date of birth`);
+    if (!ISO_DATE.test(runner.dob ?? '') || Number.isNaN(Date.parse(runner.dob))) problems.push(`${who}: bad date of birth`);
   }
 
   if (problems.length) throw new Error(problems.join('\n'));

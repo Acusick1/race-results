@@ -1,29 +1,31 @@
 import { formatTime } from './time.js';
 import { row } from './sheet.js';
+import { positions } from './rank.js';
 
-const parts = (isoDate) => isoDate.split('-').map(Number);
+const yearMonthDay = (isoDate) => isoDate.split('-').map(Number);
 
 /** Age in whole years on the given day. A birthday on that day counts. */
 export function ageOn(dob, date) {
-  const [by, bm, bd] = parts(dob);
-  const [y, m, d] = parts(date);
+  const [by, bm, bd] = yearMonthDay(dob);
+  const [y, m, d] = yearMonthDay(date);
   const beforeBirthday = m < bm || (m === bm && d < bd);
   return y - by - (beforeBirthday ? 1 : 0);
 }
 
-export const SEXES = ['F', 'M'];
+const SEXES = ['F', 'M'];
 
-// Lower age bound of each category, youngest first.
-export const CATEGORIES = [
-  ['Senior', 0],
+// Lower age bound of each category, youngest first. Senior takes everyone
+// under 40, even a date of birth after race day.
+const CATEGORIES = [
+  ['Senior', -Infinity],
   ['V40', 40],
   ['V50', 50],
   ['V60', 60],
 ];
 
-export const PODIUM = 3;
+const PODIUM = 3;
 
-export function categoryOf(age) {
+function categoryOf(age) {
   return CATEGORIES.findLast(([, from]) => age >= from)[0];
 }
 
@@ -40,11 +42,8 @@ export function categoryResults(placed, raceDate) {
     for (const [category] of CATEGORIES) {
       const members = inOrder.filter((r) => r.sex === sex && categoryOf(ageOn(r.dob, raceDate)) === category);
       if (members.length === 0) continue;
-      let categoryPosition = 0;
-      const runners = members.map((runner, index) => {
-        if (index === 0 || runner.position !== members[index - 1].position) categoryPosition = index + 1;
-        return { ...runner, categoryPosition };
-      });
+      const numbers = positions(members, (r) => r.position);
+      const runners = members.map((runner, index) => ({ ...runner, categoryPosition: numbers[index] }));
       results.push({ sex, category, runners: runners.filter((r) => r.categoryPosition <= PODIUM) });
     }
   }

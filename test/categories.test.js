@@ -67,3 +67,13 @@ test('categories print under headings with category position, bib, name, club an
   assert.match(text, /Men V50\n\s+1\s+4\s+Tom Arkwell\s+Vale AC\s+41:05/);
   assert.ok(text.indexOf('Women V50') < text.indexOf('Men V50'));
 });
+
+test('a 29 February birthday counts from 1 March in other years', () => {
+  assert.equal(ageOn('1988-02-29', '2027-02-28'), 38);
+  assert.equal(ageOn('1988-02-29', '2027-03-01'), 39);
+});
+
+test('a date of birth after race day is a mistake that still lands in Senior, not a crash', () => {
+  const placed = [finisher('Typo', 'F', '2030-01-01', 1)];
+  assert.deepEqual(summary(categoryResults(placed, RACE_DAY)), [['F', 'Senior', [['Typo', 1]]]]);
+});
