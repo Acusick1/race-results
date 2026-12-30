@@ -1,6 +1,6 @@
 import { formatTime } from './time.js';
 
-const row = (pos, r, time) =>
+export const row = (pos, r, time) =>
   `${String(pos).padStart(3)}  ${String(r.bib).padStart(3)}  ${r.name.padEnd(18)} ${(r.club ?? 'Unattached').padEnd(18)} ${time}`;
 
 export function renderSheet({ placed, dnf, unknown }, title = 'Results') {
