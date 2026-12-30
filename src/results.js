@@ -4,6 +4,7 @@ import { buildResults } from './rank.js';
 import { renderSheet } from './sheet.js';
 import { checkEntries } from './entries.js';
 import { renderTeams } from './teams.js';
+import { renderCategories } from './categories.js';
 import { toCsv } from './csv.js';
 
 const [entriesFile, finishesFile, format] = process.argv.slice(2);
@@ -22,5 +23,6 @@ if (format === '--csv') {
   console.log(toCsv(results));
 } else {
   console.log(renderSheet(results, `${race}, ${date}`));
+  console.log(renderCategories(results.placed, date));
   console.log(renderTeams(results.placed));
 }

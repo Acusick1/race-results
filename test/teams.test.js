@@ -18,3 +18,9 @@ test('duplicate bibs are rejected', () => {
   const runner = { bib: 1, name: 'A', sex: 'F', dob: '1990-01-01' };
   assert.throws(() => checkEntries([runner, { ...runner, name: 'B' }]), /used twice/);
 });
+
+test('dates of birth must be written year-month-day', () => {
+  const runner = { bib: 1, name: 'A', sex: 'F', dob: '1990/01/31' };
+  assert.throws(() => checkEntries([runner]), /bad date of birth/);
+  assert.doesNotThrow(() => checkEntries([{ ...runner, dob: '1990-01-31' }]));
+});
